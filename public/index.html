@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Plant Recognizer</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header>
+    <h1>🌿 Plant Recognizer</h1>
+    <p>Take a photo or upload one to identify the plant.</p>
+  </header>
+
+  <main>
+    <section id="input-card" class="card">
+      <div id="preview-wrap">
+        <img id="preview" alt="Preview" hidden />
+      </div>
+
+      <div class="controls">
+        <label class="btn" for="file-input">
+          📁 Choose image
+          <input type="file" id="file-input" accept="image/*" hidden />
+        </label>
+        <button id="camera-btn" class="btn" type="button">📷 Take photo</button>
+      </div>
+
+      <video id="camera" autoplay playsinline hidden></video>
+
+      <div class="controls secondary">
+        <label for="organ">Focus:</label>
+        <select id="organ">
+          <option value="auto">Auto</option>
+          <option value="leaf">Leaf</option>
+          <option value="fruit">Fruit</option>
+          <option value="flower">Flower</option>
+          <option value="bark">Bark</option>
+        </select>
+      </div>
+
+      <button id="identify-btn" class="btn primary" type="button" disabled>🔍 Identify plant</button>
+      <p id="status" class="status"></p>
+    </section>
+
+    <section id="results" class="card" hidden>
+      <h2>Results</h2>
+      <div id="results-list"></div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

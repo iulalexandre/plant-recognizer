@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: plant-recognize
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /
+    envVars:
+      - key: PLANTNET_API_KEY
+        sync: false
