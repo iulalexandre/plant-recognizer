@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="fr">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -9,7 +9,7 @@
 <body>
   <header>
     <h1>🌿 Plant Recognizer</h1>
-    <p>Take a photo or upload one to identify the plant.</p>
+    <p>Prenez une photo ou importez-en une pour identifier la plante.</p>
   </header>
 
   <main>
@@ -20,35 +20,36 @@
 
       <div class="controls">
         <label class="btn" for="file-input">
-          📁 Choose image
+          📁 Choisir une image
           <input type="file" id="file-input" accept="image/*" hidden />
         </label>
-        <button id="camera-btn" class="btn" type="button">📷 Take photo</button>
+        <button id="camera-btn" class="btn" type="button">📷 Prendre une photo</button>
       </div>
 
       <video id="camera" autoplay playsinline hidden></video>
 
       <div class="controls secondary">
-        <label for="organ">Focus:</label>
+        <label for="organ">Organe :</label>
         <select id="organ">
           <option value="auto">Auto</option>
-          <option value="leaf">Leaf</option>
+          <option value="leaf">Feuille</option>
           <option value="fruit">Fruit</option>
-          <option value="flower">Flower</option>
-          <option value="bark">Bark</option>
+          <option value="flower">Fleur</option>
+          <option value="bark">Écorce</option>
         </select>
       </div>
 
-      <button id="identify-btn" class="btn primary" type="button" disabled>🔍 Identify plant</button>
+      <button id="identify-btn" class="btn primary" type="button" disabled>🔍 Identifier la plante</button>
       <p id="status" class="status"></p>
     </section>
 
     <section id="results" class="card" hidden>
-      <h2>Results</h2>
+      <h2>Résultats</h2>
       <div id="results-list"></div>
     </section>
   </main>
 
+  <script src="families-fr.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

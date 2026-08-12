@@ -30,9 +30,9 @@ cameraBtn.addEventListener('click', async () => {
     stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } } })
     camera.srcObject = stream
     camera.hidden = false
-    cameraBtn.textContent = '⏹️ Stop camera'
+    cameraBtn.textContent = '⏹️ Arrêter la caméra'
   } catch {
-    setStatus('Camera not available.', true)
+    setStatus('Caméra indisponible.', true)
   }
 })
 
@@ -53,7 +53,7 @@ camera.addEventListener('click', () => {
 
 identifyBtn.addEventListener('click', async () => {
   if (!currentFile) return
-  setStatus('Identifying… please wait.')
+  setStatus('Identification en cours… veuillez patienter.')
   identifyBtn.disabled = true
 
   const form = new FormData()
@@ -64,13 +64,13 @@ identifyBtn.addEventListener('click', async () => {
     const res = await fetch('/api/identify', { method: 'POST', body: form })
     const data = await res.json()
     if (!res.ok) {
-      setStatus(data.error || 'Identification failed.', true)
+      setStatus(data.error || 'Identification échouée.', true)
       return
     }
     renderResults(data.results || [])
     setStatus('')
   } catch {
-    setStatus('Network error. Try again.', true)
+    setStatus('Erreur réseau. Réessayez.', true)
   } finally {
     identifyBtn.disabled = false
   }
@@ -78,7 +78,7 @@ identifyBtn.addEventListener('click', async () => {
 
 function renderResults(results) {
   if (results.length === 0) {
-    setStatus('No match found.', true)
+    setStatus('Aucune correspondance trouvée.', true)
     resultsSection.hidden = true
     return
   }
@@ -86,16 +86,20 @@ function renderResults(results) {
   resultsList.innerHTML = results.map((r) => {
     const sp = r.species || {}
     const img = (sp.images && sp.images[0] && sp.images[0].url) || ''
-    const common = (sp.commonNames && sp.commonNames[0]) || 'Unknown'
+    const common = (sp.commonNames && sp.commonNames[0]) || sp.scientificNameWithoutAuthor || 'Inconnu'
+    const allCommon = (sp.commonNames || []).join(', ')
     const score = Math.round(r.score * 100)
+    const family = sp.family?.scientificNameWithoutAuthor || ''
+    const familyFr = FAMILIES_FR[family] || family
     return `
       <div class="result-item">
         ${img ? `<img src="${img}" alt="" />` : ''}
         <div class="info">
-          <div class="score">${score}% match</div>
-          <h3>${escapeHtml(sp.scientificNameWithoutAuthor || 'Unknown')}</h3>
-          <div class="names">${escapeHtml(common)}</div>
-          <div class="family">${escapeHtml(sp.family?.scientificNameWithoutAuthor || '')}</div>
+          <div class="score">${score}% de correspondance</div>
+          <h3>${escapeHtml(common)}</h3>
+          <div class="names">${escapeHtml(sp.scientificNameWithoutAuthor || 'Inconnu')}</div>
+          ${allCommon && allCommon !== common ? `<div class="family">${escapeHtml(allCommon)}</div>` : ''}
+          ${family ? `<div class="family">Famille : ${escapeHtml(familyFr)}</div>` : ''}
         </div>
       </div>`
   }).join('')

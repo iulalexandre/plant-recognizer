@@ -10,6 +10,7 @@ app = Flask(__name__, static_folder="public", static_url_path="")
 
 API_KEY = os.getenv("PLANTNET_API_KEY")
 PORT = int(os.getenv("PORT", 3000))
+LANG = os.getenv("PLANTNET_LANG", "fr")
 
 
 @app.get("/")
@@ -29,7 +30,7 @@ def identify():
     organ = request.form.get("organ", "auto")
     project = request.form.get("project", "all")
 
-    url = f"https://my-api.plantnet.org/v2/identify/{project}?api-key={API_KEY}"
+    url = f"https://my-api.plantnet.org/v2/identify/{project}?api-key={API_KEY}&lang={LANG}"
     files = {"images": (image.filename or "plant.jpg", image.stream, image.mimetype)}
     data = {"organs": organ}
 
