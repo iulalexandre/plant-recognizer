@@ -27,7 +27,7 @@ cameraBtn.addEventListener('click', async () => {
     return
   }
   try {
-    stream = await navigator.mediaDevices.getUserMedia({ video: true })
+    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } } })
     camera.srcObject = stream
     camera.hidden = false
     cameraBtn.textContent = '⏹️ Stop camera'
