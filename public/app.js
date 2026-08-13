@@ -1,3 +1,10 @@
+function lightLabel(lux) {
+  if (lux >= 30000) return 'Plein soleil'
+  if (lux >= 10000) return 'Lumière vive'
+  if (lux >= 3000) return 'Lumière indirecte'
+  return 'Ombre / faible lumière'
+}
+
 const fileInput = document.getElementById('file-input')
 const cameraBtn = document.getElementById('camera-btn')
 const camera = document.getElementById('camera')
@@ -91,18 +98,77 @@ function renderResults(results) {
     const score = Math.round(r.score * 100)
     const family = sp.family?.scientificNameWithoutAuthor || ''
     const familyFr = FAMILIES_FR[family] || family
+    const sci = sp.scientificNameWithoutAuthor || ''
     return `
       <div class="result-item">
         ${img ? `<img src="${img}" alt="" />` : ''}
         <div class="info">
           <div class="score">${score}% de correspondance</div>
           <h3>${escapeHtml(common)}</h3>
-          <div class="names">${escapeHtml(sp.scientificNameWithoutAuthor || 'Inconnu')}</div>
+          <div class="names">${escapeHtml(sci || 'Inconnu')}</div>
           ${allCommon && allCommon !== common ? `<div class="family">${escapeHtml(allCommon)}</div>` : ''}
           ${family ? `<div class="family">Famille : ${escapeHtml(familyFr)}</div>` : ''}
+          ${sci ? `<button class="btn small care-btn" type="button" data-name="${escapeHtml(sci)}" data-common="${escapeHtml(common)}">🪴 Conseils d'entretien</button>` : ''}
+          <div class="care-content" hidden></div>
         </div>
       </div>`
   }).join('')
+}
+
+resultsList.addEventListener('click', async (e) => {
+  const btn = e.target.closest('.care-btn')
+  if (!btn) return
+  const div = btn.nextElementSibling
+  if (!div.hidden) {
+    div.hidden = true
+    div.innerHTML = ''
+    btn.textContent = "🪴 Conseils d'entretien"
+    return
+  }
+  div.hidden = false
+  div.innerHTML = '<p class="muted">Chargement…</p>'
+  btn.disabled = true
+  try {
+    const res = await fetch(`/api/care?name=${encodeURIComponent(btn.dataset.name)}&common=${encodeURIComponent(btn.dataset.common || '')}`)
+    const data = await res.json()
+    if (data.error) {
+      div.innerHTML = `<p class="muted">${escapeHtml(data.error)}</p>`
+    } else if (!data.care) {
+      div.innerHTML = '<p class="muted">Plante non trouvée dans la base Open Plantbook.</p>'
+    } else {
+      div.innerHTML = renderCare(data.care)
+      if (data.approximate) {
+        div.innerHTML += '<p class="muted note">⚠️ Espèce exacte absente de la base : données du genre pour information.</p>'
+      }
+    }
+  } catch {
+    div.innerHTML = '<p class="muted">Erreur réseau.</p>'
+  } finally {
+    btn.disabled = false
+  }
+})
+
+function renderCare(care) {
+  const rows = []
+  const tr = (label, value) => `<div class="care-row"><span class="care-label">${label}</span><span>${value}</span></div>`
+  const range = (r, suffix) => (r && r.min != null && r.max != null) ? `${r.min}–${r.max} ${suffix}` : ''
+
+  const temp = range(care.temp, '°C')
+  if (temp) rows.push(tr('Température', temp))
+  if (care.light && care.light.max != null) {
+    const lux = Math.round(care.light.max)
+    rows.push(tr('Lumière', `${lightLabel(lux)} (max ${lux} lx)`))
+  }
+  const humidity = range(care.humidity, '%')
+  if (humidity) rows.push(tr('Humidité de l\'air', humidity))
+  const soil = range(care.soil_moisture, '%')
+  if (soil) rows.push(tr('Humidité du sol', soil))
+  const ec = range(care.soil_ec, 'µS/cm')
+  if (ec) rows.push(tr('Sol (conductivité)', ec))
+  if (care.origin) rows.push(tr('Origine', escapeHtml(care.origin)))
+  if (care.category) rows.push(tr('Type', escapeHtml(care.category)))
+
+  return rows.join('') || '<p class="muted">Aucune information disponible.</p>'
 }
 
 function stopCamera() {
@@ -111,7 +177,7 @@ function stopCamera() {
     stream = null
   }
   camera.hidden = true
-  cameraBtn.textContent = '📷 Take photo'
+  cameraBtn.textContent = '📷 Prendre une photo'
 }
 
 function setStatus(msg, isError) {
