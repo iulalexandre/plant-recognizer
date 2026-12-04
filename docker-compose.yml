@@ -4,6 +4,6 @@ services:
     container_name: plant-recognize
     restart: unless-stopped
     ports:
-      - "3000:3000"
+      - "4000:4000"
     env_file:
       - .env
