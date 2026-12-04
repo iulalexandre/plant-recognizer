@@ -8,8 +8,8 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY app.py .
 COPY public ./public
 
-ENV PORT=3000
+ENV PORT=4000
 
-EXPOSE 3000
+EXPOSE 4000
 
 CMD ["sh", "-c", "gunicorn --workers 1 --threads 2 --bind 0.0.0.0:${PORT:-4000} app:app"]
