@@ -10,7 +10,7 @@ load_dotenv()
 app = Flask(__name__, static_folder="public", static_url_path="")
 
 API_KEY = os.getenv("PLANTNET_API_KEY")
-PORT = int(os.getenv("PORT", 3000))
+PORT = int(os.getenv("PORT", 4000))
 LANG = os.getenv("PLANTNET_LANG", "fr")
 
 OPB_BASE = "https://open.plantbook.io/api/v1"
